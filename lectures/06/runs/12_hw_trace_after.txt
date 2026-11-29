@@ -1,0 +1,28 @@
+[server] glossary: コマンドで起動（uv run python -m app.mcp_server）
+[server] fetch: コマンドで起動（uvx mcp-server-fetch==2026.11.11 --no-readability-js）
+[server] aws: URL に接続（https://knowledge-mcp.global.api.aws）
+[model] gemini-3.5-flash-lite
+[tools] MCP サーバー（app\mcp_servers.json）
+第2回では、「ファインチューニングとLoRA」について学びます。
+
+### 主な学習内容と要点
+1. **事前学習とファインチューニングの違い**
+   - 事前学習で汎用的な能力を身につけたモデルを、目的に合わせたデータで追加学習（ファインチューニング）させるアプローチを学びます。どのような場面に向いているか、向いていないかも理解します。
+2. **SFT（教師あり微調整）**
+   - 入力と望ましい出力のペアを用いて学習させる手法とそのポイント（データの質や形式の重要性）を学びます。
+3. **PEFTとLoRA**
+   - 全パラメータを更新するのではなく、小さな低ランク行列だけを効率的に学習させる手法（LoRA）や、その背景にあるPEFTの考え方を学びます。ランクや学習率などのハイパーパラメータやQLoRAとの違いにも触れます。
+4. **演習（Google Colab）**
+   - 小さなモデル（Qwen2.5やQwen3.5など）を用いて、架空FAQデータを使ったLoRAの学習と、学習前後での応答の変化を実際に体験します。
+
+関連する回：第2回
+
+--- trace ---
+[tool call]   glossary_get_lecture_summary({'lecture': 2})
+[tool return] glossary_get_lecture_summary -> # 第2回 ファインチューニングとLoRA
+
+## この回のねらい
+
+- 事前学習とファインチューニングの違い、ファインチューニングが向く場面と向かない場面を理解する
+- LoRAの考え方を理解し、Google Colab上で小さなモデルを…
+[usage] 入力 5,942 tokens / 出力 282 tokens / モデル応答 2 回
