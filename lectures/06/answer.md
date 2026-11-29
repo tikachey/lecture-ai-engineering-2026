@@ -4,11 +4,16 @@
 
 <!-- [tool call] の行は、表示された行をそのまま貼り付けてください。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 1 のツールの名前：
-- STEP 2 の [tool call]：
-- STEP 3 の [tool call]：
-- STEP 4 の [tool call]：
+- STEP 1 のツールの名前：glossary_search_glossary
+- STEP 2 の [tool call]：glossary_search_glossary({'query': '3レベル'})
+- STEP 3 の [tool call]：fetch_fetch({'url': 'https://modelcontextprotocol.io/'})
+- STEP 4 の [tool call]：aws_aws___search_documentation({'search_phrase': 'Amazon S3 バージョニング 概要'}) → aws_aws___search_documentation({'search_phrase': '"Versioning" Amazon S3 overview what is it', 'topics': ['general']})
 - 気づき・疑問：
+  - Codespaces ではなく手元の PC（Windows・`uv run`）で実行した。実行ログは `lectures/06/runs/` に置いた
+  - STEP 1 の 2 つの一覧は、名前・説明文・引数が同じ形で並んでいた。MCP のツールは `glossary_` が付くので、どのサーバーのツールかが名前で分かる
+  - STEP 3 の `fetch_fetch` の説明文には「もともとインターネットにアクセスできなかったが、このツールでできるようになった」とモデルに向けた英文が入っていた。サーバーの作者が書いた文がそのままモデルへの指示になるので、足す前に説明文も読んでおく必要があると感じた
+  - STEP 4 では `aws` を足すとツールが 2 個から 7 個に増え、入力トークンも STEP 2 の 715 から 11,102 に増えた（説明文と検索結果が長いため）。サーバーを足すほど、毎回の入力が重くなる
+  - 手元の PC では、IPv6 経由だと AWS のサーバーとの TLS 接続が切られて「MCP サーバーに接続できませんでした」となった。IPv4 で名前解決するように実行時だけ切り替えると接続できた（リポジトリのコードは変えていない）
 
 ## 宿題
 
