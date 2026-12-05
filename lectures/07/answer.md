@@ -4,23 +4,76 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：`Plan: 36 to add, 0 to change, 0 to destroy.`
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：`Apply complete! Resources: 36 added, 0 changed, 0 destroyed.`
+- STEP 4 の `cloudfront_distribution_id`：`E3DLRMN7WN775B`
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：`HTTP/1.1 401 Unauthorized`
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-05T10:10:54.687000+00:00 2026/12/05/[$LATEST]4dc0c773f1354e2f9f156070fdf922b9 Using model: us.amazon.nova-lite-v1:0
+2026-12-05T10:10:55.719000+00:00 2026/12/05/[$LATEST]4dc0c773f1354e2f9f156070fdf922b9 Bedrock response: {"output": {"message": {"content": [{"text": "サーバーレスとは、開発者がアプリケーションのバックエンドのインフラストラクチャを管理することなく、クラウドプロバイダーが動的にリソースを割り当てるコンピューティングモデルです。実行環境は自動でスケールし、利用料金はリソースの実際の使用量に応じて請求されます。開発者はコードに集中し、サーバーの管理や運用は不要です。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 14, "outputTokens": 95, "totalTokens": 109, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-05T10:10:55.729000+00:00 2026/12/05/[$LATEST]4dc0c773f1354e2f9f156070fdf922b9 REPORT RequestId: 01c54cd3-2658-4c71-bca1-768cd9b033f5	Duration: 2876.72 ms	Billed Duration: 3245 ms	Memory Size: 128 MB	Max Memory Used: 90 MB	Init Duration: 367.96 ms
 ```
 
 - 気づき・疑問：
+  - 自分のアカウントの Bedrock がそのまま使えた。STEP 1 の `converse` で回答が返り、Lambda のログにも共有の Bedrock への切り替え（`Switching to the shared Bedrock role`）の行は出なかった
+  - plan は件数のほかに、Lambda に付く権限が `bedrock:InvokeModel`・`bedrock:InvokeModelWithResponseStream` と共有ロールの `sts:AssumeRole` だけであること、作成（`+`）だけで削除・置き換えがないこと、`allowed_account_ids` に自分のアカウントを入れて実行先が固定されていることを見てから apply した
+  - 画面からの最初の質問は `Duration` が 2,876.72 ms（`Init Duration` 367.96 ms は別）で、そのあと同じ質問を `aws lambda invoke` で送ると 0.70〜0.86 秒だった。`bedrock_client` は最初の呼び出しのときに handler の中で作るので、クライアントの準備と Bedrock への最初の接続が 1 回目の `Duration` に入るのだと思う
+  - ログイン前の `curl` は API Gateway（Cognito のオーソライザー）が 401 を返し、Lambda のログには何も出なかった。認証の確認が Lambda より手前で済んでいる
+  - 演習は Codespaces ではなく手元の Windows（Git Bash）で行った。この PC では IPv6 だと Terraform の provider の配布元への接続が切られたため、provider を IPv4 で取得して SHA256 を確かめ、ローカルのミラーから入れた（`.terraform.lock.hcl` は変わらなかった）。Git Bash では `aws logs tail "/aws/lambda/..."` の引数がファイルのパスに書き換えられるので、`MSYS_NO_PATHCONV=1` を付けて実行した
 
 ## 宿題
 
