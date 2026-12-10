@@ -1,0 +1,27 @@
+9975018 a40cee60 error None
+9975018 03f0f1dd pass 1.0
+出典の指示なし acda4f13 fail 0.0
+元に戻した b60e6472 pass 1.0
+
+== 条件（params）で値が違うもの: 9975018 vs 出典の指示なし
+  git_dirty: False -> True
+  instructions_sha: b922c00126d0 -> f5b3ae3f5037
+
+== 結果（metrics）
+  pass_rate: 1.0 -> 0.0
+  citation_rate: 1.0 -> 0.0
+  expected_lecture_rate: 1.0 -> 0.0
+  search_error_rate: 0.0 -> 0.0
+  requests_per_question: 2.3333333333333335 -> 2.3333333333333335
+  latency_sec: 3.8266666666666667 -> 3.5966666666666667
+  latency_sec_median: 3.77 -> 3.12
+  latency_sec_max: 4.63 -> 4.57
+  input_tokens: 10515.0 -> 10307.0
+  output_tokens: 589.0 -> 581.0
+
+== 「出典の指示なし」のトレースの search_materials の出力
+traces: 3
+  search_materials: 入力={"query": "エージェント ループ 仕組み"} → (回, ページ)=[(3, 12), (3, 4), (3, 21), (3, 8), (3, 18)]
+  search_materials: 入力={"query": "ループ ツールの結果を自動的にモデルに入力する ハーネス モデル"} → (回, ページ)=[(3, 12), (3, 14), (3, 10), (3, 68), (3, 43)]
+  search_materials: 入力={"query": "LoRA 固定 学習"} → (回, ページ)=[(2, 52), (2, 51), (2, 60), (2, 47), (2, 54)]
+  search_materials: 入力={"query": "AIエンジニアリング 5つの工程"} → (回, ページ)=[(1, 34), (1, 54), (1, 51), (1, 53), (1, 32)]
